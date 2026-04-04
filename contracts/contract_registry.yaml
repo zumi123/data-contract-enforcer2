@@ -11,6 +11,15 @@ interfaces:
     runner_check_ids:
       - week2.target_ref.exists
     remediation_file: src/module_0.py
+    subscriber_id: week2-digital-courtroom
+    fields_consumed:
+      - code_refs.file
+      - code_refs.line_start
+      - code_refs.line_end
+      - code_refs.symbol
+    registered_at: "2025-01-15T10:00:00Z"
+    contact: "week2-team@company.com"
+    validation_mode: automatic
 
   - id: w3_extractions_to_w4_lineage
     producer: week3-document-refinery
@@ -28,6 +37,14 @@ interfaces:
     contract_id: week3-document-refinery-extractions
     contract_clause_yaml_path: generated_contracts/week3_extractions.yaml
     schema_clause: schema.extracted_facts.items.confidence
+    subscriber_id: week4-cartographer
+    fields_consumed:
+      - doc_id
+      - extracted_facts
+      - extraction_model
+    registered_at: "2025-01-15T11:00:00Z"
+    contact: "week4-team@company.com"
+    validation_mode: automatic
 
   - id: w4_lineage_to_w7_attributor
     producer: week4-cartographer
@@ -38,6 +55,14 @@ interfaces:
       - edges
     runner_check_ids: []
     remediation_file: outputs/week4/lineage_snapshots.jsonl
+    subscriber_id: week7-enforcer
+    fields_consumed:
+      - nodes
+      - edges
+      - git_commit
+    registered_at: "2025-01-15T12:00:00Z"
+    contact: "week7-team@company.com"
+    validation_mode: automatic
 
   - id: w5_events_to_w7_runner
     producer: week5-event-sourcing
@@ -55,6 +80,19 @@ interfaces:
     contract_id: week5-event-sourcing-events
     contract_clause_yaml_path: generated_contracts/week5_events.yaml
     schema_clause: schema.payload
+    subscriber_id: week7-enforcer
+    fields_consumed:
+      - event_id
+      - event_type
+      - aggregate_id
+      - sequence_number
+      - payload
+      - metadata
+      - occurred_at
+      - recorded_at
+    registered_at: "2025-01-15T13:00:00Z"
+    contact: "week7-team@company.com"
+    validation_mode: automatic
 
   - id: w2_verdict_to_w7_ai
     producer: week2-digital-courtroom
@@ -67,6 +105,16 @@ interfaces:
     runner_check_ids:
       - llm_output_schema_verdict
     remediation_file: outputs/week2/verdicts.jsonl
+    subscriber_id: week7-ai-extensions
+    fields_consumed:
+      - verdict_id
+      - overall_verdict
+      - confidence
+      - scores
+      - evaluated_at
+    registered_at: "2025-01-15T14:00:00Z"
+    contact: "week7-team@company.com"
+    validation_mode: automatic
 
   - id: langsmith_to_w7_ai
     producer: langsmith
@@ -78,6 +126,19 @@ interfaces:
     runner_check_ids:
       - trace_token_balance
     remediation_file: outputs/traces/runs.jsonl
+    subscriber_id: week7-ai-extensions
+    fields_consumed:
+      - id
+      - name
+      - run_type
+      - total_tokens
+      - prompt_tokens
+      - completion_tokens
+      - total_cost
+      - tags
+    registered_at: "2025-01-15T15:00:00Z"
+    contact: "week7-team@company.com"
+    validation_mode: automatic
 
   - id: llm_verdict_schema_rate
     producer: week2-digital-courtroom
@@ -92,3 +153,10 @@ interfaces:
     contract_id: week2-digital-courtroom
     contract_clause_yaml_path: generated_contracts/week2_verdicts.yaml
     schema_clause: llm_output_schema
+    subscriber_id: week7-ai-extensions
+    fields_consumed:
+      - scores
+      - overall_verdict
+    registered_at: "2025-01-15T16:00:00Z"
+    contact: "week7-team@company.com"
+    validation_mode: automatic

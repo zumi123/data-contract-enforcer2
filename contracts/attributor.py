@@ -271,6 +271,9 @@ def attributor(
             "estimated_records": estimated_records,
             "contamination_depth": contamination_depth,
             "registry_breaking_fields": (reg or {}).get("breaking_fields", []),
+            "subscriber_id": (reg or {}).get("subscriber_id"),
+            "contact": (reg or {}).get("contact"),
+            "fields_consumed": (reg or {}).get("fields_consumed", []),
         },
     }
     return violation

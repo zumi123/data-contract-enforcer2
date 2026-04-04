@@ -51,10 +51,13 @@ def _action_for_failure(check_id: str, message: str | None) -> str | None:
         cyaml = reg.get("contract_clause_yaml_path", "")
         sclause = reg.get("schema_clause", "")
         cid = reg.get("contract_id", "")
+        contact = reg.get("contact", "")
+        subscriber = reg.get("subscriber_id", "")
+        contact_info = f" Contact {contact} for {subscriber}." if contact and subscriber else ""
         return (
             f"Edit `{fpath}` so data satisfies contract `{cid}` "
             f"(YAML `{cyaml}`, schema `{sclause}`); runner check `{check_id}`. "
-            f"Detail: {message or 'see validation report'}."
+            f"Detail: {message or 'see validation report'}.{contact_info}"
         )
     return None
 

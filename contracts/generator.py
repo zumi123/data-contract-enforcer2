@@ -26,6 +26,7 @@ sys.path.insert(0, str(ROOT))
 from collections import deque
 
 from contracts._common import latest_lineage_snapshot, load_jsonl, utc_now_iso
+from contracts.registry import find_by_producer_contract
 
 try:
     from ydata_profiling import ProfileReport  # noqa: F401 — optional; profiling can be slow on large data
@@ -89,8 +90,24 @@ def _lineage_start_nodes_for_extractions(lineage: dict | None) -> list[str]:
     return starts or ["table::outputs/week3/extractions"]
 
 
-def _downstream_from_lineage(lineage: dict | None, _contract_table: str = "") -> list[dict[str, Any]]:
-    """BFS forward from Week 3 extractions node(s) across edges; populate downstream consumers."""
+def _downstream_from_lineage(lineage: dict | None, contract_id: str = "") -> list[dict[str, Any]]:
+    """BFS forward from contract nodes across edges; populate downstream consumers from registry."""
+    if contract_id:
+        # Use registry for known contracts
+        ifaces = find_by_producer_contract(contract_id)
+        if ifaces:
+            return [
+                {
+                    "id": iface.get("subscriber_id", iface.get("consumer", "unknown")),
+                    "description": f"Consumer {iface.get('consumer', 'unknown')} via {iface.get('artifact', 'interface')}",
+                    "fields_consumed": iface.get("fields_consumed", []),
+                    "breaking_if_changed": iface.get("breaking_fields", []),
+                    "lineage_target_node_id": f"file::{iface.get('consumer', 'unknown').replace('-', '_')}.py",
+                }
+                for iface in ifaces
+            ]
+    
+    # Fallback to lineage-based or hardcoded
     if not lineage:
         return [
             {
@@ -216,7 +233,7 @@ def build_week3_contract(source: Path, lineage: dict | None) -> dict[str, Any]:
     fc = flat["fact_confidence"] if "fact_confidence" in flat.columns else pd.Series(dtype=float)
     nprof = _numeric_profile(fc)
 
-    downstream = _downstream_from_lineage(lineage, "extractions.jsonl")
+    downstream = _downstream_from_lineage(lineage, "week3-document-refinery-extractions")
     samples = fc.dropna().head(5).tolist() if not fc.empty else []
     generation_warnings: list[str] = []
     if nprof.get("count", 0) > 0:
@@ -528,14 +545,7 @@ def build_week5_contract(source: Path, lineage: dict | None) -> dict[str, Any]:
             "severity": "MEDIUM",
         },
     ]
-    downstream = [
-        {
-            "id": "week7-contract-enforcer",
-            "description": "Payload validation and violation attribution",
-            "fields_consumed": ["payload", "event_type", "aggregate_id"],
-            "breaking_if_changed": ["payload", "schema_version"],
-        }
-    ]
+    downstream = _downstream_from_lineage(lineage, "week5-event-sourcing-events")
     return {
         "kind": "DataContract",
         "apiVersion": "v3.0.0",
